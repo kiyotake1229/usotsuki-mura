@@ -1,5 +1,6 @@
 # iOS のビルド確認（署名なし）。手元に Xcode が無いため、GitHub の macOS ランナーで
 # npm ci → www/ へコピー → cap sync（pod install）→ xcodebuild が通ることを確かめる。
+# ビルドの前に、起動画面の画像が大きすぎないことも確かめる（大きすぎると、起動のときに画面が真っ黒になる。docs #0021）。
 # App Store への申請には使わない（申請は Xcode の Archive で行う。ios-app/岩崎さんへの引き渡し手順.md）。
 #
 # Xcode は 26 で確かめる（ios-app/岩崎さんへの引き渡し手順.md 2章と同じ）。このプロジェクトは Capacitor 7 のままで UIScene に
@@ -68,6 +69,24 @@ jobs:
           xcodebuild -version
           pod --version
           node --version
+
+      - name: Check launch screen images
+        # 起動画面の画像（Splash.imageset）が大きすぎると、iOS が起動画面を作れず、起動のときに画面が真っ黒になる（docs #0021）。
+        # iOS 27.2 の上限は、幅 × 高さ × 4バイトで 25,000,000。余裕をもって 20,000,000 以下であることを確かめる。
+        # @capacitor/assets は 2732×2732（約29.9MB）を作り直すので、npm run icons の最後で 2048px に縮めている。その手順が消えていないことも確かめる
+        run: |
+          set -euo pipefail
+          N=0
+          for f in ios/App/App/Assets.xcassets/Splash.imageset/*.png; do
+            [ -f "$f" ] || continue
+            N=$((N + 1))
+            W=$(sips -g pixelWidth "$f" | awk '/pixelWidth:/{print $2}')
+            H=$(sips -g pixelHeight "$f" | awk '/pixelHeight:/{print $2}')
+            echo "$(basename "$f"): ${W}×${H}"
+            [ -n "$W" ] && [ -n "$H" ] && [ $((W * H * 4)) -le 20000000 ] || { echo "::error::起動画面の画像 $(basename "$f") が大きすぎます（${W}×${H}）。ios-app で npm run icons を実行すると 2048px に縮まります（npx @capacitor/assets generate を直接実行しない）"; exit 1; }
+          done
+          [ "$N" -gt 0 ] || { echo "::error::起動画面の画像（Splash.imageset の PNG）がありません"; exit 1; }
+          grep -q 'sips -Z 2048 ios/App/App/Assets.xcassets/Splash.imageset/\*.png' package.json || { echo "::error::package.json の icons に、起動画面の画像を 2048px に縮める手順（sips -Z 2048）がありません"; exit 1; }
 
       - name: Install packages
         run: npm ci

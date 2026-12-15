@@ -1,15 +1,25 @@
 {
-  "next_no": 21,
-  "total": 20,
-  "generated_at": "2026-10-20T23:05:51.923961",
+  "next_no": 22,
+  "total": 21,
+  "generated_at": "2026-12-15T11:11:15.137159",
   "documents": [
+    {
+      "no": 21,
+      "date": "2026-12-15",
+      "type": "BUG",
+      "category": "IOS",
+      "title": "起動画面が真っ黒になる不具合",
+      "filename": "20261215_BUG_0021_IOS_起動画面が真っ黒になる不具合.md",
+      "extension": "md",
+      "summary": "iOS アプリ「嘘つき村の事件簿」を iOS 27.2 で起動すると、起動画面が出ず、アプリの画面が出るまで真っ黒になる状態だった。原因は、起動画面の画像が 2732×2732 ピクセルで、iOS が起動画面に使える大きさの上限（25,000,000 バイト）を超えていたこと。画像を 2048×2048 に縮めて直した。アイコンを作り直すコマンド（`npm run icons`）の最後にも縮める手"
+    },
     {
       "no": 20,
       "date": "2026-10-20",
       "type": "FIX",
       "category": "PWA",
-      "title": "Artifactの中ではアイコンとmanifestを読みに行かない",
-      "filename": "20261020_FIX_0020_PWA_Artifactの中ではアイコンとmanifestを読みに行かない.md",
+      "title": "Artifactの中ではアイコンとmanifestを読みに行かない",
+      "filename": "20261020_FIX_0020_PWA_Artifactの中ではアイコンとmanifestを読みに行かない.md",
       "extension": "md",
       "summary": "`<head>` に直接書いていた `<link rel=\"apple-touch-icon\">` と `<link rel=\"manifest\">` を、ページを直接開いたときだけ置くようにした。Claude Artifact のような iframe・sandbox の中では、ホーム画面への追加はできず、ブラウザがこの2つを読みに行くと Content Security Policy に止められ"
     },
